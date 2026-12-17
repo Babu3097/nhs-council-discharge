@@ -1,0 +1,8 @@
+data/raw/*
+!data/raw/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
