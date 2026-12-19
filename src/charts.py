@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 con = duckdb.connect(str(ROOT / "data" / "clean" / "discharge.duckdb"), read_only=True)
-OK = "pct_discharges_acceptable > 0.8 AND discharges >= 1000"  # 12 months of data
+OK = "pct_discharges_acceptable > 0.8 AND discharges >= 1000 AND NOT spend_anomaly"  # 12 months of data
 BLUE, GREY, RED = "#2a6f97", "#b8b8b8", "#c8553d"
 
 

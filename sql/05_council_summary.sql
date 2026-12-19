@@ -8,6 +8,9 @@ SELECT
     d.discharges, d.bed_days_lost, d.months_with_data,
     ROUND(d.bed_days_lost / NULLIF(d.discharges, 0), 3)      AS bed_days_lost_per_discharge,
     d.avg_delay_days, d.pct_delay_21plus, d.pct_discharges_acceptable,
+    -- Thurrock's 2024-25 adult social care net spend (£34m) is about half its 2023-24 (£65m) and 2025-26 (£83m) figures,
+    -- so that one year looks like a data or accounting anomaly. Flagged so analysis can leave it out.
+    (d.ons_code = 'E06000034') AS spend_anomaly,
     n.imd_avg_score, n.imd_rank_of_avg_score, ROUND(n.pct_65_plus, 4) AS pct_65_plus
 FROM stg_discharge d
 JOIN stg_spend s       USING (ons_code)
