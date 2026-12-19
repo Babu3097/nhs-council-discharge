@@ -69,3 +69,14 @@ for ax, col, lab in ((axes[0], "i", "Deprivation (IMD 2025 average score, higher
 axes[0].set_ylabel("Bed days lost per discharge")
 fig.suptitle("Neither deprivation nor age explains much of the variation in delays", x=0.06, ha="left", fontsize=11)
 fig.tight_layout(); fig.savefig(OUT / "05_delay_vs_need.png", dpi=150); plt.close(fig)
+
+# 6. Actual delay vs delay expected from the trusts a council's patients use
+t = con.execute(f"""SELECT s.bed_days_lost_per_discharge y, e.expected_bed_days_per_discharge x
+                    FROM council_summary s JOIN council_expected e USING (ons_code) WHERE {OK.replace('pct_', 's.pct_').replace('discharges >=', 's.discharges >=').replace('NOT spend', 'NOT s.spend')}""").df()
+fig, ax = plt.subplots(figsize=(6, 5))
+ax.scatter(t.x, t.y, c=BLUE, alpha=.6)
+lim = [0, max(t.x.max(), t.y.max()) * 1.05]; ax.plot(lim, lim, c=GREY, ls="--", lw=1)
+ax.set_xlim(lim); ax.set_ylim(lim); ax.set_aspect("equal")
+ax.set_xlabel("Delay expected from the trusts its patients use\n(bed days lost per discharge)"); ax.set_ylabel("Council's actual delay")
+ax.set_title(f"Which hospitals a council's patients use explains most of its delay (r = {np.corrcoef(t.x, t.y)[0, 1]:.2f})", loc="left", fontsize=9)
+style(ax); fig.tight_layout(); fig.savefig(OUT / "06_trust_effect.png", dpi=150); plt.close(fig)

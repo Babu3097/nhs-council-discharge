@@ -2,3 +2,4 @@ openpyxl
 pandas
 duckdb
 matplotlib
+pytest

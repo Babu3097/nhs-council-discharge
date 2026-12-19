@@ -36,6 +36,24 @@ patients are ready to go home?
    flagged it in the data (`spend_anomaly`). Including it would raise the spend/delay correlation
    from 0.135 to 0.17, so the result is sensitive to this single council.
 
+## Where the delays actually come from: hospitals
+
+Delays happen in hospital trusts, so I also looked at which trusts each council's patients use
+(`sql/06_trust_effect.sql`). For each council I worked out the delay it would have if every patient had
+the average delay of their trust, and compared that with its actual delay.
+
+![Trust effect](outputs/06_trust_effect.png)
+
+- The trust-based figure matches the council's actual delay very closely (r = 0.92, explaining about
+  85% of the differences between councils). Spend, deprivation and age explain about 7%.
+- Adding spend, deprivation and age on top barely helps (85% to 86%), and the spend effect shrinks to about 0.1.
+- Trusts differ a lot: among 129 trusts with at least 2,000 discharges, the middle 80% lose between
+  0.30 and 1.60 bed days per discharge.
+- **Be careful reading this.** It is partly arithmetic: a council's patients ARE the trusts' patients, so a
+  council served by slow trusts will look slow almost by definition. The useful point is the direction:
+  the differences sit in hospitals, and council spending adds almost nothing once the trusts are known.
+  It does not show that hospitals cause delays or that councils cannot affect them.
+
 ## What I changed my mind about
 
 My first look used a single month (September 2026) and gave r = 0.27. With a full year that matched
@@ -63,6 +81,7 @@ sql/02_stg_spend.sql       adult social care spend, 2024-25
 sql/03_stg_population.sql  population
 sql/04_stg_need.sql        deprivation and share aged 65+
 sql/05_council_summary.sql one row per council, joined; plus a list of unmatched councils
+sql/06_trust_effect.sql    delay by trust, and each council's delay expected from its trusts
 src/charts.py          the charts in outputs/
 ```
 
@@ -73,6 +92,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/download_data.py    # about 600 MB of downloads
 .venv/bin/python src/build.py
 .venv/bin/python src/charts.py
+.venv/bin/python -m pytest -q            # sanity checks on the built data
 ```
 
 ## Data-quality choices
@@ -88,8 +108,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## Limits
 
 - **Correlation is not cause.** Even a strong pattern here would not show that spending changes delays.
-- **Council level hides the mechanism.** Delays happen at hospitals, and a council's patients may use
-  several trusts. The mapping from trusts to councils is the NHS's, which I have not checked.
+- **Council level hides the mechanism.** Delays happen at hospitals, and a council's patients use many
+  trusts (median 86, though one trust usually accounts for most). The trust to council mapping is the NHS's, which I have not checked.
 - **Spending is a year total; delays are a year of monthly figures.** Both cover April 2024 to March 2025.
 - **Spending is net spend, not need-adjusted** and councils classify costs slightly differently.
 - **Age share is mid-2025** while population is mid-2024.
@@ -98,5 +118,5 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## Possible next steps
 
 - Test other need measures (disability, the share living alone) and care-home capacity.
-- Check whether delays by NHS trust, not council, show more structure.
+- Look at a trust's delay against the spending of the councils it serves (a trust-level view).
 - Find out what happened to Thurrock's 2024-25 return (it is half the year before and after).
