@@ -58,3 +58,14 @@ ax.boxplot([s[s.la_class == k].v for k in order], vert=False, labels=[f"{k} ({(s
 ax.set_xlabel("Adult social care spend per person (£)"); ax.set_title("Spend per person varies widely within each council type", loc="left", fontsize=11)
 style(ax); fig.tight_layout(); fig.savefig(OUT / "04_spend_by_type.png", dpi=150); plt.close(fig)
 print("r =", round(r, 3), "n =", len(c))
+
+# 5. Does need explain delays? Delay against deprivation and against share aged 65+
+n = con.execute(f"SELECT imd_avg_score i, pct_65_plus*100 a, bed_days_lost_per_discharge y FROM council_summary WHERE {OK}").df()
+fig, axes = plt.subplots(1, 2, figsize=(9, 4), sharey=True)
+for ax, col, lab in ((axes[0], "i", "Deprivation (IMD 2025 average score, higher = more deprived)"), (axes[1], "a", "Share of population aged 65+ (%)")):
+    ax.scatter(n[col], n.y, c=BLUE, alpha=.6)
+    m2, b2 = np.polyfit(n[col], n.y, 1); xs = np.array([n[col].min(), n[col].max()]); ax.plot(xs, m2 * xs + b2, c=RED)
+    ax.set_xlabel(lab, fontsize=8); ax.set_title(f"r = {np.corrcoef(n[col], n.y)[0, 1]:.2f}", loc="left", fontsize=10); style(ax)
+axes[0].set_ylabel("Bed days lost per discharge")
+fig.suptitle("Neither deprivation nor age explains much of the variation in delays", x=0.06, ha="left", fontsize=11)
+fig.tight_layout(); fig.savefig(OUT / "05_delay_vs_need.png", dpi=150); plt.close(fig)

@@ -15,6 +15,8 @@ FILES = {
     "ro_timeseries.csv": "https://assets.publishing.service.gov.uk/media/6b1963d0aa474bcabefc4493/Revenue_Outturn_time_series_data_v4.1.csv",
     # ONS: mid-year population estimates, mid-2025 edition (sheet MYE4).
     "ons_mye25.xlsx": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/estimatesofthepopulationforenglandandwales/mid20252023localauthorityboundaries/mye25tablesew.xlsx",
+    # MHCLG: English indices of deprivation 2025, File 11 (upper-tier local authority summaries, v2).
+    "imd2025_utla.xlsx": "https://assets.publishing.service.gov.uk/media/6917414ab49cc44345161802/File_11_-_IoD2025_Local_Authority_District_Summaries__upper-tier__v2.xlsx",
 }
 
 if __name__ == "__main__":
