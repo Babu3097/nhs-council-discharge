@@ -26,3 +26,4 @@
   - Result (127 councils): spend vs delay correlation 0.17 (was 0.27 on one month); delay vs deprivation -0.17; delay vs 65+ 0.12.
   - Regression (standardised): spend 0.23 (95% CI about 0.04 to 0.42), IMD -0.23, age65 0.00; R-squared 0.08. So the spend/delay link shrinks and is only borderline once we use a full year; need explains almost nothing.
   - Outlier checked: Thurrock spends £188 per person on adult social care (£34.1m for 181k people), far below every other council (next lowest about £314). Not verified why (could be how its return is classified); I have not changed the data. Dropping it, correlation falls from 0.17 to 0.135. Say this in the write-up.
+- 19 Dec 2026: README rewritten with findings and limits; manager note in docs/MANAGER_NOTE.md. Dashboard step dropped for now.

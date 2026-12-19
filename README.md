@@ -1,42 +1,100 @@
 # NHS and council data: does adult social care spending relate to hospital discharge delays?
 
-**A learning project on real public data.** I am using it to practise joining messy public datasets, cleaning them with SQL and Python, and writing findings a manager could use. It is not a finished analysis yet, and the status table below says what is done.
+A learning project on real public data: join three messy open datasets, clean them with SQL, check the
+result honestly, and say what the data can and cannot show.
+
+## Short answer
+
+**Not much.** Across 127 English councils, those that spend more per person on adult social care have
+only slightly longer delays, and the link is weak (correlation 0.17). Deprivation and age do not
+explain it. Together, spending, deprivation and age explain about 8% of the variation in delays.
+Delays look driven by something this data does not contain, probably hospital-level factors.
+
+![Spend vs delay](outputs/02_spend_vs_delay.png)
 
 ## The question
 
-Do councils that spend more on adult social care (per person) have shorter delays when hospital patients are ready to go home?
+Do councils that spend more on adult social care (per person) have shorter delays when hospital
+patients are ready to go home?
+
+## Findings (127 councils, April 2024 to March 2025)
+
+1. **Delays are small on average but uneven.** The median council loses 0.73 bed days per discharge;
+   the range is 0.11 to 2.02.
+2. **Spending per person varies widely** (middle 80% of councils: about £370 to £510), and council type
+   (unitary, metropolitan, London, county) explains little of that ([chart](outputs/04_spend_by_type.png)).
+3. **No clear pattern between the two.** Councils grouped into four equal groups by spend have average
+   delays of 0.83, 0.80, 0.69 and 0.97 bed days per discharge, from lowest to highest spend. That is not
+   a steady trend.
+4. **Need does not explain it.** More deprived councils have slightly *fewer* delay days (r = -0.17), and
+   councils with more people aged 65+ slightly more (r = 0.12) ([chart](outputs/05_delay_vs_need.png)).
+5. **With all three in one regression** (standardised), the spend effect is about 0.23 (95% range roughly
+   0.04 to 0.42), deprivation -0.23, age 0.00, R-squared 0.08. The spend effect is borderline, not strong.
+6. **One outlier matters.** Thurrock spends £188 per person, far below the next lowest (about £314).
+   I have not verified why (it could be how its return is classified). Without it the spend/delay
+   correlation drops from 0.17 to 0.135.
+
+## What I changed my mind about
+
+My first look used a single month (September 2026) and gave r = 0.27. With a full year that matched
+the spending year, it fell to 0.17. A single month was mostly noise, which is why I added the other
+eleven months.
 
 ## Data (all open, Open Government Licence)
 
 | Source | What it gives | Join key |
 |---|---|---|
-| NHS England, Discharge Ready Date (monthly CSV) | Delay measures by council area (Upper Tier Local Authority) | ONS area code |
-| MHCLG, Revenue Outturn time series | Net adult social care spending per council, 2017-18 to 2025-26 (`RS_asc_net_exp`, £ thousand) | ONS area code |
-| ONS, mid-year population estimates (mid-2025 edition) | Population by council, mid-2024 and mid-2025 | ONS area code |
+| NHS England, Discharge Ready Date (12 monthly CSVs, April 2024 to March 2025, revised editions) | Discharges and bed days lost by council area (Upper Tier Local Authority) | ONS area code |
+| MHCLG, Revenue Outturn time series | Net adult social care spending, 2024-25 (`RS_asc_net_exp`) | ONS area code |
+| ONS, mid-year population estimates | Population mid-2024 (spend per person); share aged 65+ from mid-2025 | ONS area code |
+| MHCLG, English indices of deprivation 2025 (file 11, upper-tier, v2) | Average deprivation score by council | ONS area code |
 
-Checked so far: all three share the ONS area code. 153 of 153 council areas in the discharge data match the 2024-25 spending data and the population file. For 2025-26 spending, three councils (Barnsley, Sheffield, Dudley) had no figure at the time of download.
+All 153 councils in the discharge data match every other source (0 unmatched).
 
-## Plan
+## How it works
 
-1. Download the raw files (`python3 src/download_data.py`).
-2. Clean and reshape each file (the discharge CSV has about 185,000 rows, most of them provider-level detail).
-3. Join on ONS code; compute spending per person (2024-25 spending with the mid-2024 population).
-4. Explore the relationship, with care about what it can and cannot show.
-5. Build a short dashboard for Greater Manchester against the England picture.
-6. Write a one-page note for a manager.
+```
+src/download_data.py   download raw files into data/raw (not in git)
+src/build.py           export spreadsheets to CSV, run sql/*.sql in order into data/clean/discharge.duckdb
+sql/01_stg_discharge.sql   monthly and 12-month discharge measures per council
+sql/02_stg_spend.sql       adult social care spend, 2024-25
+sql/03_stg_population.sql  population
+sql/04_stg_need.sql        deprivation and share aged 65+
+sql/05_council_summary.sql one row per council, joined; plus a list of unmatched councils
+src/charts.py          the charts in outputs/
+```
 
-## Status
+Run it:
 
-| Step | Status |
-|---|---|
-| Data found and join tested | Done |
-| Cleaning and SQL | Not started |
-| Analysis | Not started |
-| Dashboard | Not started |
-| Manager note | Not started |
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python src/download_data.py    # about 600 MB of downloads
+.venv/bin/python src/build.py
+.venv/bin/python src/charts.py
+```
 
-## Limits to keep in mind
+## Data-quality choices
 
-- Delays have many causes. Adult social care is one of them, so a pattern here would not prove cause.
-- Only trusts that submitted acceptable data are in the discharge figures.
-- 2025-26 council spending was still incomplete when downloaded, so the main analysis uses 2024-25.
+- Discharge data counts only trusts that submitted acceptable data. A council is used only if, on
+  average, more than 80% of its discharges came from such trusts and it had at least 1,000 discharges
+  over the year. That keeps 127 of 153 councils; the worst coverage is Cumberland (16%), Bolton (19%)
+  and Wigan (24%) ([chart](outputs/01_data_coverage.png)).
+- The `Date` column in the NHS files is inconsistent (for example "Apr-24"), so the month comes from
+  the file name.
+- Rows marked as totals in the spending data are dropped; only councils' own returns are used.
+
+## Limits
+
+- **Correlation is not cause.** Even a strong pattern here would not show that spending changes delays.
+- **Council level hides the mechanism.** Delays happen at hospitals, and a council's patients may use
+  several trusts. The mapping from trusts to councils is the NHS's, which I have not checked.
+- **Spending is a year total; delays are a year of monthly figures.** Both cover April 2024 to March 2025.
+- **Spending is net spend, not need-adjusted** and councils classify costs slightly differently.
+- **Age share is mid-2025** while population is mid-2024.
+- **No time-series check.** I have not tested whether spending changes are followed by delay changes.
+
+## Possible next steps
+
+- Test other need measures (disability, the share living alone) and care-home capacity.
+- Check whether delays by NHS trust, not council, show more structure.
+- Check Thurrock's return and rerun without it.
