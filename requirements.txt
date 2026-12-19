@@ -1,3 +1,4 @@
 openpyxl
 pandas
 duckdb
+matplotlib
