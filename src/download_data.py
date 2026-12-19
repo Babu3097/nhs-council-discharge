@@ -19,6 +19,16 @@ FILES = {
     "imd2025_utla.xlsx": "https://assets.publishing.service.gov.uk/media/6917414ab49cc44345161802/File_11_-_IoD2025_Local_Authority_District_Summaries__upper-tier__v2.xlsx",
 }
 
+# Twelve months matching the 2024-25 spending year (April 2024 to March 2025, revised editions,
+# all published July 2025).
+DRD_MONTHS = [("April", 2024), ("May", 2024), ("June", 2024), ("July", 2024), ("August", 2024),
+              ("September", 2024), ("October", 2024), ("November", 2024), ("December", 2024),
+              ("January", 2025), ("February", 2025), ("March", 2025)]
+for _m, _y in DRD_MONTHS:
+    FILES[f"drd_{_y}_{_m}.csv"] = (
+        "https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/07/"
+        "Discharge-Ready-Date-monthly-data-csv-" + _m + "-" + str(_y) + "-Revised.csv")
+
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     for name, url in FILES.items():

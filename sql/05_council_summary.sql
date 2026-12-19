@@ -5,7 +5,7 @@ SELECT
     d.ons_code, d.council_name, s.la_class, p.population_2024,
     s.asc_net_spend_gbp,
     ROUND(s.asc_net_spend_gbp / p.population_2024, 2)        AS asc_spend_per_person_gbp,
-    d.discharges, d.bed_days_lost,
+    d.discharges, d.bed_days_lost, d.months_with_data,
     ROUND(d.bed_days_lost / NULLIF(d.discharges, 0), 3)      AS bed_days_lost_per_discharge,
     d.avg_delay_days, d.pct_delay_21plus, d.pct_discharges_acceptable,
     n.imd_avg_score, n.imd_rank_of_avg_score, ROUND(n.pct_65_plus, 4) AS pct_65_plus

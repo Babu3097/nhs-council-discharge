@@ -21,3 +21,7 @@
   - Result (136 councils): delay vs deprivation r = -0.17 (more deprived councils have slightly FEWER delay days); delay vs share 65+ r = 0.21; spend vs deprivation 0.23; spend vs 65+ 0.29.
   - Regression on standardised variables, delay on spend + IMD + age65: spend 0.31 (95% CI about 0.13 to 0.49), IMD -0.23, age65 0.05; R-squared 0.13. So need does NOT explain the spend/delay link; most variation is unexplained (trust-level and provider factors, a single month).
   - Next: check the £188 outlier; write findings with limits; consider using all 12 months of discharge data to reduce single-month noise.
+- 19 Dec 2026: switched discharge data from one month (Sept 2026) to twelve (April 2024 to March 2025, revised editions), so it matches the 2024-25 spending year exactly. `stg_discharge_month` has 1,836 rows (153 councils x 12); `stg_discharge` is the 12-month total per council. Sept 2026 file kept in data/raw but no longer used.
+  - Coverage rule changed: use councils with >80% average acceptable-trust coverage and at least 1,000 discharges over the year: 127 of 153 councils. (Worst coverage: Cumberland 16%, Bolton 19%, Wigan 24%.)
+  - Result (127 councils): spend vs delay correlation 0.17 (was 0.27 on one month); delay vs deprivation -0.17; delay vs 65+ 0.12.
+  - Regression (standardised): spend 0.23 (95% CI about 0.04 to 0.42), IMD -0.23, age65 0.00; R-squared 0.08. So the spend/delay link shrinks and is only borderline once we use a full year; need explains almost nothing.

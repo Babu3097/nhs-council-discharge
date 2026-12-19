@@ -41,7 +41,7 @@ def main() -> None:
     for f in sorted((ROOT / "sql").glob("0*.sql")):
         con.execute(f.read_text())
         print("ran", f.name)
-    for t in ("stg_discharge", "stg_spend", "stg_population", "stg_need", "council_summary", "council_unmatched"):
+    for t in ("stg_discharge_month", "stg_discharge", "stg_spend", "stg_population", "stg_need", "council_summary", "council_unmatched"):
         print(f"{t:18} {con.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]:>5} rows")
     con.close()
 
