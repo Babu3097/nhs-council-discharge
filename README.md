@@ -39,7 +39,7 @@ patients are ready to go home?
 ## What I changed my mind about
 
 My first look used a single month (September 2026) and gave r = 0.27. With a full year that matched
-the spending year, it fell to 0.17. A single month was mostly noise, which is why I added the other
+the spending year, it fell to 0.17, and to 0.135 once the Thurrock anomaly was removed. A single month was mostly noise, which is why I added the other
 eleven months.
 
 ## Data (all open, Open Government Licence)
